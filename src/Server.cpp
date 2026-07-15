@@ -111,7 +111,7 @@ bool  Server::receiveFromClient(int fd)
     _clients[fd]->appendToReadBuffer(std::string(buf, r));
 
     std::string  line;
-    while(_clients[fd]->extractLine(line))
+    while(_clients.find(fd) != _clients.end() && _clients[fd]->extractLine(line))
         dispatch(*_clients[fd], parseMessage(line));
     return(true);
 }
@@ -119,6 +119,24 @@ bool  Server::receiveFromClient(int fd)
 void  Server::sendToClient(Client& client, const std::string& message)
 {
     client.appendToWriteBuffer(message);
+}
+
+void  Server::sendReply(Client& client, const std::string& code, const std::string& message)
+{
+    std::string  target = client.getNickname().empty() ? "*" : client.getNickname();
+    sendToClient(client, ":" + std::string(SERVERNAME) + " " + code + " " + target + " " + message + "\r\n");
+}
+
+Client*  Server::findClientByNickname(const std::string& nickname) const
+{
+    std::map<int, Client*>::const_iterator  it;
+
+    for(it = _clients.begin(); it != _clients.end(); ++it)
+    {
+        if(it->second->getNickname() == nickname)
+            return(it->second);
+    }
+    return(NULL);
 }
 
 void  Server::flushClient(int fd)

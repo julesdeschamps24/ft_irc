@@ -8,6 +8,8 @@
 #include <map>
 #include <poll.h>
 
+#define SERVERNAME "ircserv"
+
 class Server
 {
     public:
@@ -30,6 +32,8 @@ class Server
         void  initHandlers();
         void  dispatch(Client& client, const Message& msg);
         void  sendToClient(Client& client, const std::string& message);
+        void  sendReply(Client& client, const std::string& code, const std::string& message);
+        Client*  findClientByNickname(const std::string& nickname) const;
 
         // auth (commands/auth.cpp) -- B
         void  handlePass(Client& client, const std::vector<std::string>& params);

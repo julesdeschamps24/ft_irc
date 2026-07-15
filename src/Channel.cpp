@@ -61,6 +61,11 @@ bool  Channel::isEmpty() const
     return(_members.empty());
 }
 
+const std::set<Client*>&  Channel::getMembers() const
+{
+    return(_members);
+}
+
 void  Channel::addOperator(Client* client)
 {
     _operators.insert(client);
