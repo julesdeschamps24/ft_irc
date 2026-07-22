@@ -5,7 +5,6 @@
 #include <cstring>
 #include <cctype>
 #include <csignal>
-#include <cerrno>
 #include <set>
 #include <unistd.h>
 #include <fcntl.h>
@@ -213,8 +212,6 @@ void  Server::removeClient(int fd)
     std::string  reason = client->shouldDisconnect() ? client->getQuitReason() : "Connection closed";
 
     removeClientFromChannels(client, reason);
-    if(client->hasDataToWrite())
-        send(fd, client->getWriteBuffer().c_str(), client->getWriteBuffer().size(), 0);
     close(fd);
     delete client;
     _clients.erase(it);
@@ -236,6 +233,7 @@ void  Server::initHandlers()
     _handlers["USER"] = &Server::handleUser;
     _handlers["CAP"] = &Server::handleCap;
     _handlers["PRIVMSG"] = &Server::handlePrivmsg;
+    _handlers["NOTICE"] = &Server::handleNotice;
     _handlers["PING"] = &Server::handlePing;
     _handlers["QUIT"] = &Server::handleQuit;
     _handlers["JOIN"] = &Server::handleJoin;
@@ -306,8 +304,8 @@ void  Server::run()
 
         if(poll(&_pollFds[0], _pollFds.size(), -1) < 0)
         {
-            if(errno == EINTR)
-                continue;
+            if(g_stop)
+                break;
             throwSystemError("poll");
         }
 
