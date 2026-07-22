@@ -3,10 +3,18 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <csignal>
 
-static bool parsePort(const std::string& arg, int& port)
+volatile sig_atomic_t  g_stop = 0;
+
+static void  handleSignal(int)
 {
-    std::istringstream iss(arg);
+    g_stop = 1;
+}
+
+static bool  parsePort(const std::string& arg, int& port)
+{
+    std::istringstream  iss(arg);
 
     iss >> port;
     if(iss.fail() || iss.eof() == false)
@@ -21,13 +29,17 @@ int main(int ac, char **av)
     if(ac != 3)
         return(errorReturn(ERR_ARGS, 1));
 
-    int port;
+    int  port;
     if(parsePort(av[1], port) == false)
         return(errorReturn(ERR_PORT, 1));
 
-    std::string password = av[2];
+    std::string  password = av[2];
     if(password.empty())
         return(errorReturn(ERR_PASSWORD, 1));
+
+    signal(SIGPIPE, SIG_IGN);
+    signal(SIGINT, handleSignal);
+    signal(SIGQUIT, handleSignal);
 
     try
     {

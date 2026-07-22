@@ -27,18 +27,22 @@ class Server
 
         void  acceptClient();
         bool  receiveFromClient(int fd);
-        void  flushClient(int fd);
+        bool  flushClient(int fd);
         void  removeClient(int fd);
         void  initHandlers();
         void  dispatch(Client& client, const Message& msg);
         void  sendToClient(Client& client, const std::string& message);
         void  sendReply(Client& client, const std::string& code, const std::string& message);
         Client*  findClientByNickname(const std::string& nickname) const;
+        void  broadcastToChannel(Channel& channel, const std::string& message, Client* except);
+        void  removeClientFromChannels(Client* client, const std::string& quitReason);
+        void  sendNames(Client& client, Channel& channel);
 
         // auth (commands/auth.cpp) -- B
         void  handlePass(Client& client, const std::vector<std::string>& params);
         void  handleNick(Client& client, const std::vector<std::string>& params);
         void  handleUser(Client& client, const std::vector<std::string>& params);
+        void  handleCap(Client& client, const std::vector<std::string>& params);
         // messaging & connection (commands/message.cpp) -- B
         void  handlePrivmsg(Client& client, const std::vector<std::string>& params);
         void  handlePing(Client& client, const std::vector<std::string>& params);
@@ -51,6 +55,7 @@ class Server
         void  handleInvite(Client& client, const std::vector<std::string>& params);
         void  handleTopic(Client& client, const std::vector<std::string>& params);
         void  handleMode(Client& client, const std::vector<std::string>& params);
+        void  applyChannelModes(Client& client, Channel& channel, const std::vector<std::string>& params);
 
         int                                 _port;
         std::string                         _password;
