@@ -45,6 +45,7 @@ class Server
         void  handleCap(Client& client, const std::vector<std::string>& params);
         // messaging & connection (commands/message.cpp) -- B
         void  handlePrivmsg(Client& client, const std::vector<std::string>& params);
+        void  handleNotice(Client& client, const std::vector<std::string>& params);
         void  handlePing(Client& client, const std::vector<std::string>& params);
         void  handleQuit(Client& client, const std::vector<std::string>& params);
         // channels (commands/channel.cpp) -- C

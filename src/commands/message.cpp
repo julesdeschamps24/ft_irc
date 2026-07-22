@@ -65,6 +65,30 @@ void  Server::handlePrivmsg(Client& client, const std::vector<std::string>& para
     sendToClient(*dest, line);
 }
 
+// Comme PRIVMSG mais NOTICE ne doit jamais generer de reponse automatique
+// (ni erreur, ni accuse). On relaie si la cible existe, sinon on ignore.
+void  Server::handleNotice(Client& client, const std::vector<std::string>& params)
+{
+    if(params.size() < 2 || params[0].empty() || params[1].empty())
+        return;
+
+    const std::string&  target = params[0];
+    std::string         line = ":" + client.getPrefix() + " NOTICE " + target + " :" + params[1] + "\r\n";
+
+    if(target[0] == '#' || target[0] == '&')
+    {
+        std::map<std::string, Channel*>::iterator  it = _channels.find(target);
+        if(it == _channels.end() || it->second->hasMember(&client) == false)
+            return;
+        broadcastToChannel(*it->second, line, &client);
+        return;
+    }
+
+    Client*  dest = findClientByNickname(target);
+    if(dest != NULL)
+        sendToClient(*dest, line);
+}
+
 // Le client envoie "PING <token>", le serveur repond "PONG <token>".
 void  Server::handlePing(Client& client, const std::vector<std::string>& params)
 {
