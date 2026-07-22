@@ -73,31 +73,13 @@ void  Server::handlePing(Client& client, const std::vector<std::string>& params)
     sendToClient(client, "PONG :" + params[0] + "\r\n");
 }
 
-// Previent les channels du client qu'il part, puis le deconnecte.
+// Marque le client pour deconnexion. Le broadcast du QUIT vers les channels
+// et le nettoyage sont faits par le moteur (removeClient), apres la boucle
+// dispatch, pour ne pas invalider les structures pendant l'iteration.
 void  Server::handleQuit(Client& client, const std::vector<std::string>& params)
 {
     std::string  reason = params.empty() ? "Client Quit" : params[0];
-    std::string  line = ":" + client.getNickname() + "!" + client.getUsername()
-        + "@localhost QUIT :" + reason + "\r\n";
 
-    std::map<std::string, Channel*>::iterator  it;
-    for(it = _channels.begin(); it != _channels.end(); ++it)
-    {
-        Channel*  channel = it->second;
-        if(channel->hasMember(&client) == false)
-            continue;
-
-        const std::set<Client*>&           members = channel->getMembers();
-        std::set<Client*>::const_iterator  mit;
-
-        for(mit = members.begin(); mit != members.end(); ++mit)
-        {
-            if(*mit != &client)
-                sendToClient(**mit, line);
-        }
-        channel->removeMember(&client);
-    }
-
-    std::cout << "[#" << client.getFd() << "] QUIT (" << reason << ")" << std::endl;
-    removeClient(client.getFd());
+    sendToClient(client, "ERROR :Closing link: " + reason + "\r\n");
+    client.markForDisconnect("Quit: " + reason);
 }
