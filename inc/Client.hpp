@@ -27,10 +27,16 @@ class Client
         void                setUsername(const std::string& username);
         const std::string&  getRealname() const;
         void                setRealname(const std::string& realname);
+        std::string         getPrefix() const;
+
         bool                isPassOk() const;
         void                setPassOk(bool value);
         bool                isRegistered() const;
         void                setRegistered(bool value);
+
+        bool                shouldDisconnect() const;
+        void                markForDisconnect(const std::string& reason);
+        const std::string&  getQuitReason() const;
 
     private:
         int          _fd;
@@ -41,4 +47,6 @@ class Client
         std::string  _realname;
         bool         _passOk;
         bool         _registered;
+        bool         _toDisconnect;
+        std::string  _quitReason;
 };

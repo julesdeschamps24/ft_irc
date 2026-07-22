@@ -1,11 +1,11 @@
 #include "Client.hpp"
 
 Client::Client()
-    : _fd(-1), _passOk(false), _registered(false)
+    : _fd(-1), _passOk(false), _registered(false), _toDisconnect(false)
 {}
 
 Client::Client(int fd)
-    : _fd(fd), _passOk(false), _registered(false)
+    : _fd(fd), _passOk(false), _registered(false), _toDisconnect(false)
 {}
 
 Client::Client(const Client& copy)
@@ -25,6 +25,8 @@ Client& Client::operator=(const Client& other)
         _realname = other._realname;
         _passOk = other._passOk;
         _registered = other._registered;
+        _toDisconnect = other._toDisconnect;
+        _quitReason = other._quitReason;
     }
     return(*this);
 }
@@ -109,6 +111,11 @@ void  Client::setRealname(const std::string& realname)
     _realname = realname;
 }
 
+std::string  Client::getPrefix() const
+{
+    return(_nickname + "!" + _username + "@localhost");
+}
+
 bool  Client::isPassOk() const
 {
     return(_passOk);
@@ -127,4 +134,20 @@ bool  Client::isRegistered() const
 void  Client::setRegistered(bool value)
 {
     _registered = value;
+}
+
+bool  Client::shouldDisconnect() const
+{
+    return(_toDisconnect);
+}
+
+void  Client::markForDisconnect(const std::string& reason)
+{
+    _toDisconnect = true;
+    _quitReason = reason;
+}
+
+const std::string&  Client::getQuitReason() const
+{
+    return(_quitReason);
 }
